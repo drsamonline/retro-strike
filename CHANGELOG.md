@@ -3,6 +3,23 @@
 All notable changes to **RETRO STRIKE** are documented here.
 This project follows [Semantic Versioning](https://semver.org/) and the [Keep a Changelog](https://keepachangelog.com/) format.
 
+## [1.4.7] — 2026-11-30
+
+The ghost's enemies die when they died.
+
+### Fixed
+- 🐛 **The replay kept every enemy alive for six seconds.** v1.4.6 gave each recorded enemy a track, so the cast moved — but the window was still a fixed `GHOST_LIFE` from birth. A grunt you killed in half a second still stood on the replay's field for six, so a wave you cleared fast replayed as one you never cleared. `ghostKill()` now stamps the tick the enemy left the field, written where `die()` is called, and `ghostEnemiesAt()` ends that enemy's window at its own death.
+- 🐛 **A death could not shorten or rewind a window.** The stamp is refused when it repeats (the first death is the true one), when it lands before the enemy's spawn, and when it is not a finite non-negative time — so a stray call cannot erase an enemy from the replay before it was there.
+- 🐛 **An enemy that never died kept its full window.** A death later than `GHOST_LIFE` does not extend the window, so the six-second cap still bounds the replay, and an enemy still alive when the run ended (or a record from before this build) behaves exactly as it did.
+
+### Added
+- 🧪 `tools/test-ghost-kill.mjs` — **28 assertions**, five mutations of the shipped code all RED: a death is stamped on the 0.4s spawn clock; junk, a second death and a pre-spawn death are refused; a killed enemy is gone at exactly its death and present a tick before it; an unkilled enemy still gets `GHOST_LIFE`; a late death cannot extend the window; and the shipped source really wires `die()` to the stamp. Wired into `npm test` and the Test workflow.
+- 🧪 `tools/test-ghost.mjs` — its two window mutations now target the death-aware condition, so the suite still bites after the change (42 assertions, all green).
+
+### Notes
+- **The death is saved with the spawns** (`spawns: ghostWaves`), so no schema change: an entry simply may now carry `dead`. A record without it is a record where nothing died early, which is what every pre-1.4.7 record honestly is.
+- Stacked on v1.4.6 (#12), v1.4.5 (#11) and v1.4.4 (#9): the chain is unmerged, so this lands as the fourth PR rather than on `main`.
+
 ## [1.4.6] — 2026-11-27
 
 The ghost's enemies move.

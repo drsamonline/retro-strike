@@ -739,6 +739,22 @@ function recordGhostStep(list, entry, t, x, z) {
   entry.path.push({ t: tk, x: x, z: z });
   return entry;
 }
+// An enemy's DEATH, on the spawn clock. The window above was a fixed GHOST_LIFE
+// from birth, so a grunt killed in half a second still stood on the replay's
+// field for six, and a fight you cleared quickly replayed as one you never
+// cleared. ghostKill() stamps the tick the enemy left the field, and the entry's
+// window then ends there. Stamping twice is refused (the first death is the true
+// one), and a tick before the spawn is refused, so a bad call cannot shorten or
+// rewind a window.
+function ghostKill(entry, t) {
+  if (!entry) return entry;
+  if (!isFinite(t) || t < 0) return entry;
+  var tk = ghostTick(t);
+  if (entry.dead !== undefined) return entry;
+  if (!(tk >= entry.t)) return entry;
+  entry.dead = tk;
+  return entry;
+}
 // Where a recorded enemy was at time t: straight-line between the two samples
 // that bracket t, clamped at both ends. An entry with no track answers its
 // spawn point, which is what a record from before this build can honestly say.
@@ -753,16 +769,19 @@ function ghostAt(s, t) {
   return [a.x + (b.x - a.x) * f, a.z + (b.z - a.z) * f];
 }
 // Which of the recorded enemies are on the field at time t: a spawn is visible
-// for GHOST_LIFE seconds from its own tick. A record from before this build has
-// no spawns, and answers [] rather than throwing — the path still replays. Each
-// live enemy comes back at its position AT t (not its spawn point), so the draw
-// needs no change and the fight it shows moves.
+// from its own tick until it DIES (or for GHOST_LIFE if it never did — an enemy
+// still alive when the run ended, or a record from before deaths were stamped).
+// A record from before this build has no spawns, and answers [] rather than
+// throwing — the path still replays. Each live enemy comes back at its position
+// AT t (not its spawn point), so the draw needs no change and the fight it shows
+// moves and then thins out as you cleared it.
 function ghostEnemiesAt(gh, t, life) {
   if (!gh || !gh.spawns || !gh.spawns.length) return [];
-  var L = (life > 0) ? life : GHOST_LIFE, out = [], gi, s, w;
+  var L = (life > 0) ? life : GHOST_LIFE, out = [], gi, s, w, end;
   for (gi = 0; gi < gh.spawns.length; gi++) {
     s = gh.spawns[gi];
-    if (s.t <= t && t < s.t + L) {
+    end = (s.dead !== undefined && s.dead < s.t + L) ? s.dead : s.t + L;
+    if (s.t <= t && t < end) {
       w = ghostAt(s, t);
       out.push({ t: s.t, type: s.type, x: w[0], z: w[1], sx: s.x, sz: s.z });
     }
@@ -1481,6 +1500,9 @@ function explodeAt(x, z, dmg, rad, hurtP, byNade) {
 }
 function die(e, i) {
   enemies.splice(i, 1);
+  // the ghost's copy of this enemy leaves the field now, not GHOST_LIFE after it
+  // was born — so the replay thins out as the run cleared it
+  if (e.ghost) ghostKill(e.ghost, ghostT);
   kills++;
   stats.totalKills++;
   if (stats.totalKills >= 100) unlock("marks");
