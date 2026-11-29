@@ -295,6 +295,7 @@ See [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) for the measured before/after.
 - [x] **v1.4.2** — the **daily mutator schedule**: the day's mutators are derived from the day, so every player meets the same modifier on the same wave
 - [x] **v1.4.3** — the **whole daily wave is seeded**: enemy types, elite rolls, the wave objective and the speed/flawless bonus come from the day too, so two players on one day fight the same waves
 - [x] **v1.4.4** — the **same arena, not just the same waves**: enemy spawn positions come from the day instead of the world-gen stream, so two players on one day meet the same enemies from the same sides; and a ghost replay now has to belong to the run it is replayed in
+- [x] **v1.4.5–v1.4.7** — the ghost replay shows the fight it was recorded in: the wave's **spawns** are recorded and replayed on the same 0.4s clock, each enemy keeps a **track** so it moves, and each one **leaves the field at its own death** instead of six seconds after it was born
 - [ ] A weekly challenge (seven days, one scoreboard)
 - [ ] Weapon mastery perks
 - [ ] An endless "boss rush" mode

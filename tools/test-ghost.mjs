@@ -174,11 +174,11 @@ mutation('junk coordinates are stored',
   g => { const l = []; g.recordGhostSpawn(l, 2, 'g', NaN, 1); return l.length === 0; });
 
 mutation('the window starts a hair late',
-  { field: 'at', find: 'if (s.t <= t && t < s.t + L)', replace: 'if (s.t < t && t < s.t + L)' },
+  { field: 'at', find: 'if (s.t <= t && t < end)', replace: 'if (s.t < t && t < end)' },
   g => g.ghostEnemiesAt({ spawns: [{ t: 2, type: 'g', x: 0, z: 0 }] }, 2).length === 1);
 
 mutation('the window never closes',
-  { field: 'at', find: 't < s.t + L', replace: 'true' },
+  { field: 'at', find: 'if (s.t <= t && t < end) {', replace: 'if (s.t <= t) {' },
   g => g.ghostEnemiesAt({ spawns: [{ t: 2, type: 'g', x: 0, z: 0 }] }, 2 + g.GHOST_LIFE).length === 0);
 
 mutation('an old record throws instead of answering []',
