@@ -1161,6 +1161,25 @@ function enemyTypeFor(r, wave) {
   if (wave >= 2 && r < 0.74) return "runner";
   return "grunt";
 }
+// An enemy's COLOUR and its MARKER SIZE are properties of its TYPE, and each used
+// to be a ladder written out by hand in more than one place. They had already
+// drifted: a summoner burst purple and showed red on the minimap, a boss burst
+// green and showed red. The ghost replay then drew every recorded enemy as the
+// same flat grey square, so the fight it replayed had an anonymous cast even
+// though ghostEnemiesAt() had always reported each enemy's type. enemyColor() and
+// enemyMarkerSize() are the one home for both, and everything that paints an
+// enemy — the death burst, the minimap, the replay — asks them.
+var ENEMY_COLORS = {
+  grunt: "#4ade80", runner: "#fb923c", tank: "#a855f7", splitter: "#14b8a6",
+  kami: "#ef4444", shield: "#3b82f6", sniper: "#e879f9", healer: "#6ee7b7",
+  mini: "#4ade80", boss: "#ef4444", summoner: "#ef4444"
+};
+function enemyColor(type) {
+  return ENEMY_COLORS[type] || ENEMY_COLORS.grunt;
+}
+function enemyMarkerSize(type) {
+  return (type === "boss" || type === "summoner") ? 5.5 : 3.5;
+}
 function spawnWave() {
   wave++;
   bannerT = 2.5;
@@ -1535,7 +1554,7 @@ function die(e, i) {
     x: e.x, y: 0.4 + Math.random() * 0.6, z: e.z,
     vx: (Math.random() - 0.5) * 4, vy: Math.random() * 4, vz: (Math.random() - 0.5) * 4,
     life: 0.5 + Math.random() * 0.4,
-    c: (e.type === "tank" || e.type === "summoner") ? "#a855f7" : (e.type === "runner" ? "#fb923c" : (e.type === "kami" ? "#ef4444" : (e.type === "shield" ? "#3b82f6" : (e.type === "splitter" ? "#14b8a6" : (e.type === "sniper" ? "#e879f9" : (e.type === "healer" ? "#6ee7b7" : "#4ade80")))))), s: 0.09
+    c: enemyColor(e.type), s: 0.09
   });
   beep(160, 0.2, "square", 0.09, 60);
 }
@@ -2793,19 +2812,19 @@ function render() {
       var gwx = gws[i].x, gwz = gws[i].z;
       var gwd = Math.hypot(gwx - cam.x, gwz - cam.z);
       if (gwd > 34) continue;
-      items.push({ d: gwd, draw: (function (hx, hz) {
+      items.push({ d: gwd, draw: (function (hx, hz, ht) {
         return function () {
           ctx.globalAlpha = 0.22;
           drawShadow(hx, hz, 0.3);
           var hp2 = toCam(hx, 0.5, hz);
           if (hp2[2] > NEAR) {
-            var hs = projC(hp2);
-            ctx.fillStyle = "#94a3b8";
-            ctx.fillRect(hs[0] - 2, hs[1] - 2, 4, 4);
+            var hs = projC(hp2), hm = enemyMarkerSize(ht);
+            ctx.fillStyle = enemyColor(ht);
+            ctx.fillRect(hs[0] - hm / 2, hs[1] - hm / 2, hm, hm);
           }
           ctx.globalAlpha = 1;
         };
-      })(gwx, gwz) });
+      })(gwx, gwz, gws[i].type) });
     }
   }
 
@@ -3055,8 +3074,8 @@ function drawMinimap() {
     var en2 = enemies[i];
     var ex2 = (en2.x - player.x) * sc, ez2 = (en2.z - player.z) * sc;
     if (Math.abs(ex2) > half - 2 || Math.abs(ez2) > half - 2) continue;
-    ctx.fillStyle = (en2.type === "boss" || en2.type === "summoner") ? "#ef4444" : (en2.type === "tank" ? "#a855f7" : (en2.type === "runner" ? "#fb923c" : (en2.type === "shield" ? "#3b82f6" : (en2.type === "splitter" ? "#14b8a6" : (en2.type === "kami" ? "#ef4444" : (en2.type === "sniper" ? "#e879f9" : (en2.type === "healer" ? "#6ee7b7" : "#4ade80")))))));
-    var esz = (en2.type === "boss" || en2.type === "summoner") ? 5.5 : 3.5;
+    ctx.fillStyle = enemyColor(en2.type);
+    var esz = enemyMarkerSize(en2.type);
     ctx.fillRect(cxm + ex2 - esz / 2, cym + ez2 - esz / 2, esz, esz);
   }
   for (i = 0; i < pickups.length; i++) {

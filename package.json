@@ -1,8 +1,8 @@
 {
   "name": "retro-strike",
-  "version": "1.4.7",
+  "version": "1.4.8",
   "private": true,
-  "description": "A complete retro third-person shooter in a single HTML file \u2014 custom software 3D renderer, chiptune audio, zero dependencies.",
+  "description": "A complete retro third-person shooter in a single HTML file — custom software 3D renderer, chiptune audio, zero dependencies.",
   "keywords": [
     "game",
     "canvas",
@@ -18,7 +18,7 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "start": "python3 -m http.server 8080",
-    "test": "node tools/test.mjs && node tools/test-save.mjs && node tools/test-daily.mjs && node tools/test-ghost.mjs && node tools/test-ghost-motion.mjs && node tools/test-ghost-kill.mjs"
+    "test": "node tools/test.mjs && node tools/test-save.mjs && node tools/test-daily.mjs && node tools/test-ghost.mjs && node tools/test-ghost-motion.mjs && node tools/test-ghost-kill.mjs && node tools/test-ghost-cast.mjs"
   },
   "devDependencies": {
     "terser": "^5.51.4"
