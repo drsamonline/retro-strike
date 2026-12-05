@@ -296,6 +296,7 @@ See [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) for the measured before/after.
 - [x] **v1.4.3** — the **whole daily wave is seeded**: enemy types, elite rolls, the wave objective and the speed/flawless bonus come from the day too, so two players on one day fight the same waves
 - [x] **v1.4.4** — the **same arena, not just the same waves**: enemy spawn positions come from the day instead of the world-gen stream, so two players on one day meet the same enemies from the same sides; and a ghost replay now has to belong to the run it is replayed in
 - [x] **v1.4.5–v1.4.7** — the ghost replay shows the fight it was recorded in: the wave's **spawns** are recorded and replayed on the same 0.4s clock, each enemy keeps a **track** so it moves, and each one **leaves the field at its own death** instead of six seconds after it was born
+- [x] **v1.4.8** — the replay's **cast is the cast you faced**: each recorded enemy is drawn in its type's colour and size instead of one flat grey square, from the same `enemyColor()` table the death burst and the minimap now share (which also ends a boss bursting green and a summoner bursting purple)
 - [ ] A weekly challenge (seven days, one scoreboard)
 - [ ] Weapon mastery perks
 - [ ] An endless "boss rush" mode

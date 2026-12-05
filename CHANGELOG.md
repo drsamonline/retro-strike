@@ -3,6 +3,22 @@
 All notable changes to **RETRO STRIKE** are documented here.
 This project follows [Semantic Versioning](https://semver.org/) and the [Keep a Changelog](https://keepachangelog.com/) format.
 
+## [1.4.8] — 2026-12-05
+
+The replay's cast is the cast you faced.
+
+### Fixed
+- 🐛 **The ghost replay drew every recorded enemy as the same grey square.** `ghostEnemiesAt()` has always reported each enemy's type, but the replay painted all of them `#94a3b8` at a flat 4x4 — so a sniper the recorded player had to respect looked exactly like a grunt, and the fight the replay claimed to show had an anonymous cast. Each marker now takes the recorded type's colour and size.
+- 🐛 **An enemy's colour lived in two hand-written ladders, and they had already drifted.** `die()`'s death burst painted a summoner `#a855f7` and a boss `#4ade80`; the minimap painted both `#ef4444`. The same enemy changed colour between the two views. `enemyColor()` and `enemyMarkerSize()` are now the one home for both — a single `ENEMY_COLORS` table — and the death burst, the minimap and the replay all ask it. The minimap's grouping is the one kept: a boss and a summoner are both the threat red.
+- 🐛 **An unknown type painted nothing meaningful.** `enemyColor()` falls back to the grunt colour rather than answering `undefined`, so a record from a future build still draws.
+
+### Added
+- 🧪 `tools/test-ghost-cast.mjs` — **33 assertions**, five mutations of the shipped code all RED: every type the spawner can produce has a hex colour; an unknown or missing type falls back to a colour; a boss and a summoner agree again, and a summoner no longer bursts purple while showing red; the marker size is a property of the type; the source carries no second ladder (the death burst and the minimap ask the table, the replay no longer paints a flat grey); and the replay is handed the recorded type, so a sniper and a grunt paint differently. Wired into `npm test`.
+
+### Notes
+- The palette the player already reads is unchanged for the other eight types; only the two drifted ones moved, to the colour the minimap was already showing.
+- Stacked on v1.4.7 (#13), v1.4.6 (#12), v1.4.5 (#11) and v1.4.4 (#9): the chain is still unmerged, so this lands as the fifth PR rather than on `main`.
+
 ## [1.4.7] — 2026-11-30
 
 The ghost's enemies die when they died.
