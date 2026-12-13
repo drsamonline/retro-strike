@@ -4,7 +4,7 @@
 
 <!-- visual:start -->
 <p align="center">
-  <img src="assets/readme/card.svg" alt="retro-strike — A complete retro third-person shooter in a single HTML file — a custom software 3D renderer and chiptune audio, no dependencies." width="100%">
+  <img src="assets/readme/card.svg" alt="retro-strike: A complete retro third-person shooter in a single HTML file - a custom software 3D renderer and chiptune audio, no dependencies." width="100%">
 </p>
 <!-- visual:end -->
 
