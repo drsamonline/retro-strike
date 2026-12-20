@@ -3694,6 +3694,21 @@ document.addEventListener("mousemove", function (e) {
 cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
 // ================= gamepad =================
+// A remap used to accept ANY button. The menu always owns four of them — A and B
+// confirm and cancel, the d-pad moves between rows — and the other actions own
+// theirs, so a bind could take a job away: fire on 9 (Start) left pause unreachable,
+// and swap on 7 (RT) made one press fire AND swap. The way back was RESET ALL DATA,
+// which throws away the runs as well. A button that would take a job away is
+// refused by the name of the job, and the capture stays open for another press.
+function padBindProblem(action, btn, pad) {
+  var reserved = { 0: "CONFIRM", 1: "BACK", 14: "UP", 15: "DOWN" };
+  var names = { fire: "FIRE", swap: "SWAP", throw: "THROW", pause: "PAUSE" };
+  if (reserved[btn]) return "BTN " + btn + " IS " + reserved[btn] + " — PICK ANOTHER";
+  for (var k in pad) {
+    if (k !== action && pad[k] === btn) return "BTN " + btn + " IS " + (names[k] || k.toUpperCase()) + " — PICK ANOTHER";
+  }
+  return null;
+}
 function pollPad() {
   padMx = 0; padMy = 0; padFire = false;
   var nav = window.navigator;
@@ -3709,6 +3724,10 @@ function pollPad() {
   if (padCapture) { // waiting for a button to bind
     for (var b = 0; b < bt.length; b++) {
       if (edge(b)) {
+        var why = padBindProblem(padCapture, b, SET.pad);
+        // a refused button leaves the capture OPEN: the player is told which job it
+        // already has and can press a different one, instead of being bound to it
+        if (why) { toast(why, 2); beep(160, 0.08, "square", 0.05); break; }
         SET.pad[padCapture] = b; padCapture = null; saveSettings();
         toast("BOUND TO BTN " + b, 1.6); beep(760, 0.1, "square", 0.06);
         break;

@@ -18,9 +18,9 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "start": "python3 -m http.server 8080",
-    "test": "node tools/test.mjs && node tools/test-save.mjs && node tools/test-daily.mjs"
+    "test": "node tools/test.mjs && node tools/test-save.mjs && node tools/test-daily.mjs && node tools/test-pad.mjs"
   },
   "devDependencies": {
-    "terser": "^5.31.0"
+    "terser": "^5.51.4"
   }
 }

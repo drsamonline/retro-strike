@@ -54,7 +54,7 @@ Layout options: **Big Buttons**, **Left-handed**, **Large HUD**.
 |---|---|
 | Move | Left stick |
 | Turn | Right stick |
-| Fire | RT (`7`) or RB (`5`) |
+| Fire | RT (`7`) |
 | Cycle weapon | LB (`4`) |
 | Throw | X (`2`) |
 | Pause | Start (`9`) |
@@ -64,6 +64,11 @@ Layout options: **Big Buttons**, **Left-handed**, **Large HUD**.
 > 🎮 **Remappable:** fire, swap weapon, throw and pause can be rebound in
 > **Settings → CONTROLLER: REMAP** (press the button you want to bind).
 > Movement, aiming and menu navigation stay fixed.
+>
+> A button that is already doing another job — or **A**, **B** and the d-pad, which
+> the menus always own — is **refused by the name of that job**, and the remap
+> waits for another press. Rebinding fire to **Start** would otherwise leave pause
+> with no button at all.
 
 ## Settings you can tune
 
