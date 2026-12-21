@@ -3,6 +3,15 @@
 All notable changes to **RETRO STRIKE** are documented here.
 This project follows [Semantic Versioning](https://semver.org/) and the [Keep a Changelog](https://keepachangelog.com/) format.
 
+## [Unreleased]
+
+### Fixed
+- 🐛 **A controller that disconnected mid-run took the whole run with it, silently.** `pollPad()` scanned `navigator.getGamepads()`, found nothing, and returned — so the player holding the pad played on with no input at all and was never told; the run simply died. The window's `blur` handler had always auto-paused and said so, and a pulled cable said nothing. `padLoss(state, used, pads)` now answers the one question worth asking — *has the pad the player is playing with left?* — and a loss pauses the run and says **CONTROLLER DISCONNECTED**. It is deliberately narrow: nothing outside a run, nothing to a player who never touched a pad (a mouse-and-keyboard run is never interrupted by a controller sitting on the desk), and one pad still connected is not a loss. `padUsed` is set only by input the pad actually produced in that run and is cleared whenever there is no run, so one run's pad can never pause the next one.
+- 🐛 **`pauseOpen()` had one sentence for every automatic pause.** It now takes the reason it was given and falls back to **AUTO-PAUSED**, so a blur and an unplugged controller no longer read the same.
+
+### Added
+- 🧪 `tools/test-padloss.mjs` — 36 assertions, run by `test.yml`: the gate's whole truth table (a pad gone, a pad still there, a second pad leaving, a mouse player, every state outside a run, a browser that returns no list), the shipped no-pad path proved to ask it *before* the early return and to clear the flag, `pauseOpen()` proved to print the reason it was given and to still refuse to pause outside a run, and `padUsed` proved to be set only by real input. Five mutations of the new code each turn it red.
+
 ## [1.4.4] — 2026-11-22
 
 The daily challenge is now the same ARENA, not just the same waves.

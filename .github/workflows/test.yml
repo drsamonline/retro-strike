@@ -14,6 +14,9 @@
 #
 # Runs tools/test-pad.mjs: a controller remap may not take a job away from the pad —
 # the menu's four buttons and the other actions' buttons are refused by name.
+#
+# Runs tools/test-padloss.mjs: a pad that disconnects mid-run auto-pauses and says
+# so, and a mouse-and-keyboard player is never interrupted by a pad they are not holding.
 
 name: Test
 
@@ -49,3 +52,5 @@ jobs:
         run: node tools/test-daily.mjs
       - name: Run the controller-remap tests
         run: node tools/test-pad.mjs
+      - name: Run the controller-disconnect tests
+        run: node tools/test-padloss.mjs

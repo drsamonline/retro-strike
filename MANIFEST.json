@@ -15,17 +15,23 @@
       "at": "2026-11-10T13:43:39Z"
     },
     "docs/play/index.html": {
-      "sha": "24b487e7a8ba75efab96b0cd657ae52cc4b01f24",
-      "producer": "retro-strike@1.4.2",
+      "sha": "5e1d698fa5360f51db376f2af2386454910b4666",
+      "producer": "npm run build (tools/build.mjs)",
       "class": "generated",
-      "at": "2026-11-17T18:38:34Z"
+      "at": "2026-12-21T12:41:25Z"
     },
     ".github/workflows/build-apps.yml": {
       "sha": "4066c678a63b2d709bdc9a679d2d2d9e28e082c2",
       "producer": "audit-2026-11-10",
       "class": "canonical",
       "at": "2026-11-10T15:13:00Z"
+    },
+    "src/retro-strike.html": {
+      "sha": "32517fc335d06e824a57971e47e12568cc9ac0d3",
+      "producer": "hand-written source",
+      "class": "canonical",
+      "at": "2026-12-21T12:41:25Z"
     }
   },
-  "updated": "2026-11-17T18:38:34Z"
+  "updated": "2026-12-21T12:41:25Z"
 }

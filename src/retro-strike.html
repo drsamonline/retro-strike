@@ -1815,11 +1815,11 @@ function goBack() {
   if (paused) { MSC = "pause"; state = "menu"; }
   else { MSC = null; state = "title"; }
 }
-function pauseOpen(auto) {
+function pauseOpen(auto, why) {
   if (state !== "play") return;
   paused = true;
   openMenu("pause");
-  if (auto) toast("AUTO-PAUSED", 2);
+  if (auto) toast(why || "AUTO-PAUSED", 2);
   beep(300, 0.1, "square", 0.05, 200);
 }
 function resumeGame() { paused = false; MSC = null; state = "play"; }
@@ -3709,14 +3709,32 @@ function padBindProblem(action, btn, pad) {
   }
   return null;
 }
+// A pad that goes away mid-run used to be silence. pollPad() found no pad, returned,
+// and the run went on with no input at all: the player holding the controller was
+// never told, and the same auto-pause the window's blur already triggers never came.
+// padLoss() is the one question worth asking — has the pad the player is PLAYING WITH
+// left? — and it is deliberately narrow: nothing outside a run, nothing to a player
+// who never touched a pad (a mouse-and-keyboard player must never be interrupted by
+// a controller they are not holding), and one pad still connected is not a loss.
+var padUsed = false;
+function padLoss(st, used, pads) {
+  if (st !== "play" || !used) return false;
+  if (!pads) return false; // a browser that hands back no list is not evidence of a loss
+  for (var i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) return false;
+  return true;
+}
 function pollPad() {
   padMx = 0; padMy = 0; padFire = false;
+  if (state !== "play") padUsed = false; // a run's pad is only that run's
   var nav = window.navigator;
   if (!nav || !nav.getGamepads) return;
   var pads = nav.getGamepads(), gp = null, i;
   if (!pads) return;
   for (i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { gp = pads[i]; break; }
-  if (!gp) return;
+  if (!gp) {
+    if (padLoss(state, padUsed, pads)) { padUsed = false; pauseOpen(true, "CONTROLLER DISCONNECTED"); }
+    return;
+  }
   var ax = gp.axes || [], bt = gp.buttons || [];
   function btn(n) { return !!(bt[n] && (bt[n].pressed || bt[n].value > 0.5)); }
   function edge(n) { return btn(n) && !padPrevBtn[n]; } // correct per-button edge detection
@@ -3739,10 +3757,13 @@ function pollPad() {
 
   if (state === "play") {
     if (ax.length > 1) { if (Math.abs(ax[0]) > 0.22) padMx = ax[0]; if (Math.abs(ax[1]) > 0.22) padMy = ax[1]; }
-    if (ax.length > 2 && Math.abs(ax[2]) > 0.25) player.yaw += ax[2] * 0.085 * SET.sens;
+    if (ax.length > 2 && Math.abs(ax[2]) > 0.25) { player.yaw += ax[2] * 0.085 * SET.sens; padUsed = true; }
     padFire = btn(SET.pad.fire);
-    if (edge(SET.pad.swap)) cycleWeapon();
-    if (edge(SET.pad.throw)) throwCurrent();
+    // only a pad that has actually done something in this run counts as the
+    // player's pad, so a controller sitting on the desk cannot pause a mouse run
+    if (padFire || padMx !== 0 || padMy !== 0) padUsed = true;
+    if (edge(SET.pad.swap)) { cycleWeapon(); padUsed = true; }
+    if (edge(SET.pad.throw)) { throwCurrent(); padUsed = true; }
     if (edge(SET.pad.pause)) pauseOpen(false);
   } else if (state === "title" || state === "menu" || state === "over") {
     if (edge(14)) { menuIdx--; beep(500, 0.03, "square", 0.04); }

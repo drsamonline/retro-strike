@@ -69,6 +69,11 @@ Layout options: **Big Buttons**, **Left-handed**, **Large HUD**.
 > the menus always own — is **refused by the name of that job**, and the remap
 > waits for another press. Rebinding fire to **Start** would otherwise leave pause
 > with no button at all.
+>
+> 🔌 **Unplugged mid-run:** if the controller you are playing with disconnects, the
+> run **auto-pauses** and says **CONTROLLER DISCONNECTED**, the same way it does
+> when the window loses focus. Plug it back in, press **Start** to pause and resume.
+> A player on mouse and keyboard is never interrupted by a pad they are not holding.
 
 ## Settings you can tune
 
